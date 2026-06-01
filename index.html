@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Irregular Comics - Gestor de Inventario</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 20px;
+            height: 90vh;
+        }
+
+        /* ===================== PANEL IZQUIERDO ===================== */
+        .left-panel {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .portada-section {
+            width: 100%;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .comic-title-info {
+            margin-bottom: 15px;
+            text-align: center;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 6px;
+        }
+
+        .comic-title-info h3 {
+            color: #1a1a1a;
+            font-size: 14px;
+            margin-bottom: 5px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .comic-title-info p {
+            color: #0066cc;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .portada-preview-container {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .portada-preview {
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 13px;
+            text-align: center;
+            padding: 15px;
+            border: 2px dashed #444;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .portada-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 4px;
+        }
+
+        .portada-buttons {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .search-icon-btn,
+        .paste-btn {
+            background: rgba(0, 102, 204, 0.9);
+            color: white;
+            border: none;
+            padding: 8px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 38px;
+            height: 38px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .search-icon-btn:hover {
+            background: rgba(0, 82, 163, 0.95);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .paste-btn {
+            background: rgba(23, 162, 184, 0.9);
+        }
+
+        .paste-btn:hover {
+            background: rgba(19, 132, 150, 0.95);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        #comicForm {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        #comicForm::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        #comicForm::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 4px;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #1a1a1a;
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            background: white;
+            color: #1a1a1a;
+            border-radius: 4px;
+            font-size: 13px;
+            font-family: inherit;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #0066cc;
+            box-shadow: 0 0 5px rgba(0, 102, 204, 0.3);
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            width: 100%;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+
+        button {
+            padding: 10px 12px;
+            font-size: 12px;
+            font-weight: bold;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-add {
+            background: #0066cc;
+            color: white;
+            grid-column: 1 / 3;
+        }
+
+        .btn-add:hover {
+            background: #0052a3;
+            box-shadow: 0 2px 8px rgba(0, 102, 204, 0.3);
+        }
+
+        .btn-clear {
+            background: #999;
+            color: white;
+        }
+
+        .btn-clear:hover {
+            background: #777;
+        }
+
+        .btn-delete {
+            background: #cc3300;
+            color: white;
+            display: none;
+        }
+
+        .btn-delete:hover {
+            background: #aa2200;
+        }
+
+        /* ===================== MODAL ===================== */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 25px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: #1a1a1a;
+            font-size: 18px;
+        }
+
+        .modal-close {
+            background: #999;
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            background: #777;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .modal-body label {
+            display: block;
+            color: #1a1a1a;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .modal-body textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 12px;
+            font-family: 'Courier New', monospace;
+            resize: vertical;
+            min-height: 150px;
+            transition: border-color 0.3s ease;
+        }
+
+        .modal-body textarea:focus {
+            outline: none;
+            border-color: #0066cc;
+            box-shadow: 0 0 5px rgba(0, 102, 204, 0.3);
+        }
+
+        .modal-info {
+            background: #e7f3ff;
+            border: 1px solid #b3d9ff;
+            padding: 12px;
+            border-radius: 4px;
+            font-size: 11px;
+            color: #003d99;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .modal-footer button {
+            padding: 10px 20px;
+            font-size: 12px;
+            font-weight: bold;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-cancel {
+            background: #999;
+            color: white;
+        }
+
+        .btn-cancel:hover {
+            background: #777;
+        }
+
+        .btn-add-list {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-add-list:hover {
+            background: #218838;
+            box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* ===================== PANEL DERECHO ===================== */
+        .right-panel {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .table-header {
+            margin-bottom: 15px;
+        }
+
+        .table-header h2 {
+            color: #1a1a1a;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .table-header span {
+            color: #0066cc;
+            font-size: 16px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            position: relative;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 13px;
+            background: white;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #0066cc;
+            box-shadow: 0 0 5px rgba(0, 102, 204, 0.2);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 12px;
+            color: #999;
+            pointer-events: none;
+            font-size: 14px;
+        }
+
+        .export-import {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-export,
+        .btn-import,
+        .btn-paste-list {
+            padding: 10px 12px;
+            background: #28a745;
+            color: white;
+            font-size: 12px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+        }
+
+        .btn-export:hover,
+        .btn-import:hover,
+        .btn-paste-list:hover {
+            background: #218838;
+            box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
+        }
+
+        .table-wrapper {
+            flex: 1;
+            overflow: auto;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .table-wrapper::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        .table-wrapper::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        .table-wrapper::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+
+        .table-wrapper::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        thead {
+            background: #1a1a1a;
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        th {
+            padding: 12px 8px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #0066cc;
+            white-space: nowrap;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s ease;
+        }
+
+        th:hover {
+            background: #2a2a2a;
+        }
+
+        th.sortable::after {
+            content: ' ⇅';
+            opacity: 0.5;
+            font-size: 10px;
+        }
+
+        th.sort-asc::after {
+            content: ' ↑';
+            opacity: 1;
+        }
+
+        th.sort-desc::after {
+            content: ' ↓';
+            opacity: 1;
+        }
+
+        td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #eee;
+            font-size: 12px;
+        }
+
+        tbody tr {
+            transition: background-color 0.2s ease, box-shadow 0.2s ease;
+            cursor: pointer;
+        }
+
+        tbody tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        tbody tr.selected {
+            background-color: #e8f0ff;
+            box-shadow: inset 0 0 0 2px #0066cc;
+        }
+
+        .estado-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            white-space: nowrap;
+            background: #e8f0ff;
+            color: #0066cc;
+            letter-spacing: 0.3px;
+        }
+
+        .price-cell {
+            color: #0066cc;
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .tienda-price-cell {
+            color: #cc0000;
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            font-style: italic;
+        }
+
+        .status-message {
+            padding: 12px 15px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            font-size: 12px;
+            display: none;
+            font-weight: 500;
+            animation: slideDown 0.3s ease;
+        }
+
+        .status-message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .status-message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .status-message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+            display: block;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===================== RESPONSIVE ===================== */
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: 1fr;
+                height: auto;
+                gap: 15px;
+            }
+
+            .left-panel {
+                max-height: 400px;
+            }
+
+            .right-panel {
+                height: 600px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+                gap: 10px;
+            }
+
+            .left-panel,
+            .right-panel {
+                border-radius: 6px;
+                padding: 15px;
+            }
+
+            .portada-preview {
+                height: 250px;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .search-box {
+                min-width: 100%;
+            }
+
+            .export-import {
+                width: 100%;
+            }
+
+            .btn-export,
+            .btn-import,
+            .btn-paste-list {
+                flex: 1;
+            }
+
+            .button-group {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-add {
+                grid-column: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- PANEL IZQUIERDO - PORTADA Y FORMULARIO -->
+        <div class="left-panel">
+            <div class="status-message" id="statusMessage"></div>
+
+            <div class="portada-section">
+                <div class="comic-title-info">
+                    <h3 id="sidebarTitle">Selecciona un cómic</h3>
+                    <p id="sidebarNumber"></p>
+                </div>
+
+                <div class="portada-preview-container">
+                    <div class="portada-preview" id="portadaPreview">
+                        <span id="portadaText">PORTADA<br>IRREGULAR COMICS</span>
+                    </div>
+                    <div class="portada-buttons">
+                        <button type="button" class="search-icon-btn" onclick="buscarImagenGoogle()" title="Buscar en Google">🔍</button>
+                        <button type="button" class="paste-btn" onclick="pegarDelPortapapeles()" title="Pegar URL del portapapeles">📋</button>
+                    </div>
+                </div>
+            </div>
+
+            <form id="comicForm">
+                <div class="form-group">
+                    <label>Título</label>
+                    <input type="text" id="titulo" placeholder="Nombre del cómic">
+                </div>
+
+                <div class="form-group">
+                    <label>Número</label>
+                    <input type="text" id="numero" placeholder="Ej: 12, 0, Especial">
+                </div>
+
+                <div class="form-group">
+                    <label>Nota</label>
+                    <input type="text" id="nota" placeholder="Ej: 1ª aparición, Evento">
+                </div>
+
+                <div class="form-group">
+                    <label>Año</label>
+                    <input type="number" id="año" placeholder="Año" min="1900" max="2100">
+                </div>
+
+                <div class="form-group">
+                    <label>Estado</label>
+                    <select id="estado">
+                        <option value="">Seleccionar...</option>
+                        <option value="NM/M">NM/M</option>
+                        <option value="VF/NM">VF/NM</option>
+                        <option value="VG++">VG++</option>
+                        <option value="VG/VG+">VG/VG+</option>
+                        <option value="VG+">VG+</option>
+                        <option value="VG">VG</option>
+                        <option value="FN">FN</option>
+                        <option value="G+">G+</option>
+                        <option value="G">G</option>
+                        <option value="FI">FI</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Edición</label>
+                    <input type="text" id="edicion" placeholder="Ej: USA, Zinco, Vid">
+                </div>
+
+                <div class="form-group">
+                    <label>Valor mín (USD)</label>
+                    <input type="number" id="minUSD" placeholder="0.00" min="0" step="0.01">
+                </div>
+
+                <div class="form-group">
+                    <label>Valor máx (USD)</label>
+                    <input type="number" id="maxUSD" placeholder="0.00" min="0" step="0.01">
+                </div>
+
+                <div class="form-group">
+                    <label>Valor en tienda (USD)</label>
+                    <input type="number" id="valorTienda" placeholder="0.00" min="0" step="0.01">
+                </div>
+
+                <div class="form-group">
+                    <label>URL Portada</label>
+                    <input type="url" id="portada" placeholder="https://...">
+                </div>
+            </form>
+
+            <div class="button-group">
+                <button class="btn-clear" onclick="limpiarFormulario()">Limpiar</button>
+                <button class="btn-delete" onclick="eliminarComic()" id="btnDelete">Eliminar</button>
+                <button class="btn-add" onclick="guardarComic()" id="btnGuardar">Agregar</button>
+            </div>
+        </div>
+
+        <!-- PANEL DERECHO - TABLA -->
+        <div class="right-panel">
+            <div class="table-header">
+                <h2>Inventario de Cómics <span id="totalCount">(0)</span></h2>
+            </div>
+
+            <div class="controls">
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Buscar por título, número, año...">
+                    <span class="search-icon">🔍</span>
+                </div>
+                <div class="export-import">
+                    <button onclick="exportarCSV()" class="btn-export">📥 Exportar CSV</button>
+                    <button onclick="document.getElementById('fileInput').click()" class="btn-import">📤 Importar CSV</button>
+                    <button onclick="abrirModalAgregarLista()" class="btn-paste-list">➕ Añadir Lista</button>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table id="tablaComics">
+                    <thead>
+                        <tr>
+                            <th class="sortable" onclick="ordenarPor('titulo')">Título</th>
+                            <th class="sortable" onclick="ordenarPor('nota')">Nota</th>
+                            <th class="sortable" onclick="ordenarPor('numero')">Número</th>
+                            <th class="sortable" onclick="ordenarPor('año')">Año</th>
+                            <th class="sortable" onclick="ordenarPor('estado')">Estado</th>
+                            <th class="sortable" onclick="ordenarPor('edicion')">Edición</th>
+                            <th class="sortable" onclick="ordenarPor('minUSD')">Mín (USD)</th>
+                            <th class="sortable" onclick="ordenarPor('maxUSD')">Máx (USD)</th>
+                            <th class="sortable" onclick="ordenarPor('valorTienda')">Tienda (USD)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody">
+                        <tr>
+                            <td colspan="9" class="no-data">No hay cómics. Agrega uno nuevo.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL AGREGAR LISTA -->
+    <div id="modalAgregarLista" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Añadir Lista de Cómics</h2>
+                <button class="modal-close" onclick="cerrarModalAgregarLista()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-info">
+                    Pega el texto en formato CSV (una línea por cómic). Formato esperado: "Título","Nota","Número","Año","Estado","Edición","Mín USD","Máx USD","Tienda USD","URL"
+                </div>
+                <label>Pega tu lista aquí:</label>
+                <textarea id="textoPasarLista" placeholder='Ej: "Onslaught: X-Men","","1","1997","NM/M","Forum","4","10","",""'></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="cerrarModalAgregarLista()">Cancelar</button>
+                <button class="btn-add-list" onclick="procesarListaManual()">Agregar a la Lista</button>
+            </div>
+        </div>
+    </div>
+
+    <input type="file" id="fileInput" accept=".csv" style="display: none;">
+
+    <script>
+        let comics = JSON.parse(localStorage.getItem('comics')) || [];
+        let comicSeleccionado = null;
+        let campoOrdenado = null;
+        let ordenAscendente = true;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            mostrarTabla();
+            actualizarTotal();
+            pegarURLAutomaticamente();
+            
+            // Event listeners
+            document.getElementById('portada').addEventListener('input', actualizarPortada);
+            document.getElementById('searchInput').addEventListener('input', buscar);
+            document.getElementById('fileInput').addEventListener('change', importarCSV);
+
+            // Cerrar modal al hacer click afuera
+            document.getElementById('modalAgregarLista').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    cerrarModalAgregarLista();
+                }
+            });
+        });
+
+        /**
+         * Ordenar tabla por columna
+         */
+        function ordenarPor(campo) {
+            // Si ya está ordenado por este campo, invertir orden
+            if (campoOrdenado === campo) {
+                ordenAscendente = !ordenAscendente;
+            } else {
+                campoOrdenado = campo;
+                ordenAscendente = true;
+            }
+
+            let comicsFiltrados = comics;
+            const filtro = document.getElementById('searchInput').value.toLowerCase();
+            
+            if (filtro) {
+                comicsFiltrados = comics.filter(c => 
+                    c.titulo.toLowerCase().includes(filtro) ||
+                    c.numero.toLowerCase().includes(filtro) ||
+                    (c.año && c.año.toString().includes(filtro)) ||
+                    c.nota.toLowerCase().includes(filtro)
+                );
+            }
+
+            // Ordenar
+            comicsFiltrados.sort((a, b) => {
+                let valorA = a[campo];
+                let valorB = b[campo];
+
+                // Manejo especial para números
+                if (campo === 'minUSD' || campo === 'maxUSD' || campo === 'valorTienda' || campo === 'año') {
+                    valorA = parseFloat(valorA) || 0;
+                    valorB = parseFloat(valorB) || 0;
+                    return ordenAscendente ? valorA - valorB : valorB - valorA;
+                }
+
+                // Para texto, comparar alfabéticamente
+                if (typeof valorA === 'string') {
+                    valorA = valorA.toLowerCase();
+                    valorB = valorB.toLowerCase();
+                }
+
+                if (valorA < valorB) return ordenAscendente ? -1 : 1;
+                if (valorA > valorB) return ordenAscendente ? 1 : -1;
+                return 0;
+            });
+
+            // Mostrar tabla ordenada
+            mostrarTablaOrdenada(comicsFiltrados);
+            actualizarIndicadoresOrdenamiento();
+        }
+
+        /**
+         * Actualizar indicadores de ordenamiento en headers
+         */
+        function actualizarIndicadoresOrdenamiento() {
+            document.querySelectorAll('th.sortable').forEach(th => {
+                th.classList.remove('sort-asc', 'sort-desc');
+            });
+
+            if (campoOrdenado) {
+                const headers = {
+                    'titulo': 0,
+                    'nota': 1,
+                    'numero': 2,
+                    'año': 3,
+                    'estado': 4,
+                    'edicion': 5,
+                    'minUSD': 6,
+                    'maxUSD': 7,
+                    'valorTienda': 8
+                };
+
+                const index = headers[campoOrdenado];
+                if (index !== undefined) {
+                    const th = document.querySelectorAll('th.sortable')[index];
+                    if (ordenAscendente) {
+                        th.classList.add('sort-asc');
+                    } else {
+                        th.classList.add('sort-desc');
+                    }
+                }
+            }
+        }
+
+        /**
+         * Mostrar tabla ordenada
+         */
+        function mostrarTablaOrdenada(comicsFiltrados) {
+            const tbody = document.getElementById('tbody');
+
+            if (comicsFiltrados.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" class="no-data">No hay cómics para mostrar</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = comicsFiltrados.map(comic => `
+                <tr onclick="seleccionarComic(${comic.id})" ${comicSeleccionado?.id === comic.id ? 'class="selected"' : ''}>
+                    <td><strong>${escaparHTML(comic.titulo)}</strong></td>
+                    <td>${comic.nota ? escaparHTML(comic.nota) : '-'}</td>
+                    <td>${escaparHTML(comic.numero)}</td>
+                    <td>${comic.año || '-'}</td>
+                    <td><span class="estado-badge">${escaparHTML(comic.estado)}</span></td>
+                    <td>${comic.edicion || '-'}</td>
+                    <td class="price-cell">$${comic.minUSD.toFixed(2)}</td>
+                    <td class="price-cell">$${comic.maxUSD.toFixed(2)}</td>
+                    <td class="tienda-price-cell">${comic.valorTienda ? '$' + comic.valorTienda.toFixed(2) : '-'}</td>
+                </tr>
+            `).join('');
+        }
+
+        /**
+         * Abrir modal para agregar lista
+         */
+        function abrirModalAgregarLista() {
+            document.getElementById('modalAgregarLista').classList.add('show');
+            document.getElementById('textoPasarLista').value = '';
+            document.getElementById('textoPasarLista').focus();
+        }
+
+        /**
+         * Cerrar modal
+         */
+        function cerrarModalAgregarLista() {
+            document.getElementById('modalAgregarLista').classList.remove('show');
+        }
+
+        /**
+         * Procesar lista manual
+         */
+        function procesarListaManual() {
+            const texto = document.getElementById('textoPasarLista').value.trim();
+            
+            if (!texto) {
+                mostrarEstado('Por favor pega al menos un cómic', 'error');
+                return;
+            }
+
+            try {
+                const lineas = texto.split('\n');
+                let comicsCargados = 0;
+                let comicsNuevos = [];
+
+                lineas.forEach(linea => {
+                    linea = linea.trim();
+                    if (!linea) return;
+
+                    const values = parseCSVLine(linea);
+
+                    if (values.length >= 7) {
+                        const titulo = values[0]?.trim() || '';
+                        const nota = values[1]?.trim() || '';
+                        const numero = values[2]?.trim() || '';
+                        const año = values[3]?.trim() || '';
+                        const estado = values[4]?.trim() || '';
+                        const edicion = values[5]?.trim() || '';
+                        const minUSD = parseFloat(values[6]) || 0;
+                        const maxUSD = parseFloat(values[7]) || 0;
+                        const valorTienda = values[8] ? parseFloat(values[8]) : '';
+                        const portada = values[9]?.trim() || '';
+
+                        if (titulo && numero && estado && minUSD > 0 && maxUSD > 0) {
+                            const nuevoComic = {
+                                id: Date.now() + Math.random(),
+                                titulo,
+                                nota,
+                                numero,
+                                año: año ? parseInt(año) : '',
+                                estado,
+                                edicion,
+                                minUSD,
+                                maxUSD,
+                                valorTienda,
+                                portada
+                            };
+                            comicsNuevos.push(nuevoComic);
+                            comicsCargados++;
+                        }
+                    }
+                });
+
+                if (comicsCargados > 0) {
+                    // Agregar a los cómics existentes (no reemplazar)
+                    comics = comics.concat(comicsNuevos);
+                    localStorage.setItem('comics', JSON.stringify(comics));
+                    campoOrdenado = null;
+                    mostrarTabla();
+                    actualizarTotal();
+                    cerrarModalAgregarLista();
+                    mostrarEstado(`✓ ${comicsCargados} cómics agregados correctamente`, 'success');
+                } else {
+                    mostrarEstado('No se encontraron cómics válidos en el texto', 'error');
+                }
+            } catch (error) {
+                mostrarEstado('Error al procesar la lista: ' + error.message, 'error');
+            }
+        }
+
+        /**
+         * Pegar URL automáticamente del portapapeles al cargar
+         */
+        async function pegarURLAutomaticamente() {
+            try {
+                const texto = await navigator.clipboard.readText();
+                if (texto && (texto.startsWith('http://') || texto.startsWith('https://'))) {
+                    document.getElementById('portada').value = texto;
+                    actualizarPortada();
+                    mostrarEstado('✓ URL pegada del portapapeles', 'info');
+                }
+            } catch (err) {
+                // No hay permiso o el portapapeles está vacío, esto es normal
+            }
+        }
+
+        /**
+         * Pegar URL del portapapeles manualmente
+         */
+        async function pegarDelPortapapeles() {
+            try {
+                const texto = await navigator.clipboard.readText();
+                if (texto) {
+                    document.getElementById('portada').value = texto;
+                    actualizarPortada();
+                    mostrarEstado('✓ URL pegada correctamente', 'success');
+                } else {
+                    mostrarEstado('El portapapeles está vacío', 'error');
+                }
+            } catch (err) {
+                mostrarEstado('No se puede acceder al portapapeles. Verifica los permisos del navegador.', 'error');
+            }
+        }
+
+        /**
+         * Mostrar mensaje de estado
+         */
+        function mostrarEstado(mensaje, tipo = 'info') {
+            const statusDiv = document.getElementById('statusMessage');
+            statusDiv.textContent = mensaje;
+            statusDiv.className = `status-message ${tipo}`;
+            
+            setTimeout(() => {
+                statusDiv.className = 'status-message';
+            }, 4000);
+        }
+
+        /**
+         * Buscar imagen en Google
+         */
+        function buscarImagenGoogle() {
+            const titulo = document.getElementById('titulo').value.trim();
+            const numero = document.getElementById('numero').value.trim();
+            const edicion = document.getElementById('edicion').value.trim();
+            const año = document.getElementById('año').value.trim();
+
+            if (!titulo || !numero) {
+                mostrarEstado('Completa el Título y Número para buscar', 'error');
+                return;
+            }
+
+            let termino = `${titulo} #${numero}`;
+            
+            if (edicion) {
+                termino += ` ${edicion}`;
+            }
+            
+            if (año) {
+                termino += ` ${año}`;
+            }
+
+            const urlBusqueda = `https://www.google.com/search?q=${encodeURIComponent(termino)}&tbm=isch`;
+            window.open(urlBusqueda, '_blank');
+        }
+
+        /**
+         * Actualizar preview de portada
+         */
+        function actualizarPortada() {
+            const url = document.getElementById('portada').value.trim();
+            const preview = document.getElementById('portadaPreview');
+            const portadaText = document.getElementById('portadaText');
+            
+            if (url) {
+                const img = document.createElement('img');
+                img.src = url;
+                img.alt = 'Portada';
+                img.onerror = function() {
+                    preview.innerHTML = '<span id="portadaText">ERROR<br>Imagen no disponible</span>';
+                };
+                img.onload = function() {
+                    preview.innerHTML = '';
+                    preview.appendChild(img);
+                };
+            } else {
+                preview.innerHTML = '<span id="portadaText">PORTADA<br>IRREGULAR COMICS</span>';
+            }
+        }
+
+        /**
+         * Guardar o actualizar cómic
+         */
+        function guardarComic() {
+            const titulo = document.getElementById('titulo').value.trim();
+            const numero = document.getElementById('numero').value.trim();
+            const nota = document.getElementById('nota').value.trim();
+            const estado = document.getElementById('estado').value;
+            const edicion = document.getElementById('edicion').value.trim();
+            const año = document.getElementById('año').value.trim();
+            const minUSD = document.getElementById('minUSD').value.trim();
+            const maxUSD = document.getElementById('maxUSD').value.trim();
+            const valorTienda = document.getElementById('valorTienda').value.trim();
+            const portada = document.getElementById('portada').value.trim();
+
+            // Validaciones
+            if (!titulo || !numero || !estado || !minUSD || !maxUSD) {
+                mostrarEstado('Completa: Título, Número, Estado, Valor mín y máx', 'error');
+                return;
+            }
+
+            if (parseFloat(minUSD) < 0 || parseFloat(maxUSD) < 0) {
+                mostrarEstado('Los valores no pueden ser negativos', 'error');
+                return;
+            }
+
+            if (parseFloat(minUSD) > parseFloat(maxUSD)) {
+                mostrarEstado('El valor mínimo no puede ser mayor al máximo', 'error');
+                return;
+            }
+
+            const nuevoComic = {
+                id: comicSeleccionado?.id || Date.now(),
+                titulo,
+                nota,
+                numero,
+                año: año ? parseInt(año) : '',
+                estado,
+                edicion,
+                minUSD: parseFloat(minUSD),
+                maxUSD: parseFloat(maxUSD),
+                valorTienda: valorTienda ? parseFloat(valorTienda) : '',
+                portada
+            };
+
+            if (comicSeleccionado) {
+                // Actualizar
+                const index = comics.findIndex(c => c.id === comicSeleccionado.id);
+                if (index !== -1) {
+                    comics[index] = nuevoComic;
+                    mostrarEstado('✓ Cómic actualizado correctamente', 'success');
+                }
+            } else {
+                // Agregar nuevo
+                comics.push(nuevoComic);
+                mostrarEstado('✓ Cómic agregado correctamente', 'success');
+            }
+
+            localStorage.setItem('comics', JSON.stringify(comics));
+            campoOrdenado = null;
+            mostrarTabla();
+            actualizarTotal();
+            limpiarFormulario();
+        }
+
+        /**
+         * Eliminar cómic
+         */
+        function eliminarComic() {
+            if (!comicSeleccionado) return;
+            
+            if (confirm(`¿Eliminar "${comicSeleccionado.titulo}" #${comicSeleccionado.numero}?`)) {
+                comics = comics.filter(c => c.id !== comicSeleccionado.id);
+                localStorage.setItem('comics', JSON.stringify(comics));
+                comicSeleccionado = null;
+                campoOrdenado = null;
+                mostrarTabla();
+                actualizarTotal();
+                limpiarFormulario();
+                mostrarEstado('✓ Cómic eliminado', 'success');
+            }
+        }
+
+        /**
+         * Mostrar tabla de cómics
+         */
+        function mostrarTabla(filtro = '') {
+            const tbody = document.getElementById('tbody');
+            
+            let comicsFiltrados = comics;
+            
+            if (filtro) {
+                const filtroLower = filtro.toLowerCase();
+                comicsFiltrados = comics.filter(c => 
+                    c.titulo.toLowerCase().includes(filtroLower) ||
+                    c.numero.toLowerCase().includes(filtroLower) ||
+                    (c.año && c.año.toString().includes(filtroLower)) ||
+                    c.nota.toLowerCase().includes(filtroLower)
+                );
+            }
+
+            if (comicsFiltrados.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" class="no-data">No hay cómics para mostrar</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = comicsFiltrados.map(comic => `
+                <tr onclick="seleccionarComic(${comic.id})" ${comicSeleccionado?.id === comic.id ? 'class="selected"' : ''}>
+                    <td><strong>${escaparHTML(comic.titulo)}</strong></td>
+                    <td>${comic.nota ? escaparHTML(comic.nota) : '-'}</td>
+                    <td>${escaparHTML(comic.numero)}</td>
+                    <td>${comic.año || '-'}</td>
+                    <td><span class="estado-badge">${escaparHTML(comic.estado)}</span></td>
+                    <td>${comic.edicion || '-'}</td>
+                    <td class="price-cell">$${comic.minUSD.toFixed(2)}</td>
+                    <td class="price-cell">$${comic.maxUSD.toFixed(2)}</td>
+                    <td class="tienda-price-cell">${comic.valorTienda ? '$' + comic.valorTienda.toFixed(2) : '-'}</td>
+                </tr>
+            `).join('');
+            
+            actualizarIndicadoresOrdenamiento();
+        }
+
+        /**
+         * Seleccionar cómic de la tabla
+         */
+        function seleccionarComic(id) {
+            comicSeleccionado = comics.find(c => c.id === id);
+            if (!comicSeleccionado) return;
+
+            // Llenar formulario
+            document.getElementById('titulo').value = comicSeleccionado.titulo;
+            document.getElementById('numero').value = comicSeleccionado.numero;
+            document.getElementById('nota').value = comicSeleccionado.nota;
+            document.getElementById('estado').value = comicSeleccionado.estado;
+            document.getElementById('edicion').value = comicSeleccionado.edicion;
+            document.getElementById('año').value = comicSeleccionado.año;
+            document.getElementById('minUSD').value = comicSeleccionado.minUSD;
+            document.getElementById('maxUSD').value = comicSeleccionado.maxUSD;
+            document.getElementById('valorTienda').value = comicSeleccionado.valorTienda;
+            document.getElementById('portada').value = comicSeleccionado.portada;
+
+            // Actualizar sidebar
+            document.getElementById('sidebarTitle').textContent = comicSeleccionado.titulo;
+            document.getElementById('sidebarNumber').textContent = `#${comicSeleccionado.numero}`;
+
+            // Actualizar portada
+            actualizarPortada();
+
+            // Mostrar botón eliminar y cambiar texto del botón guardar
+            document.getElementById('btnDelete').style.display = 'block';
+            document.getElementById('btnGuardar').textContent = 'Actualizar';
+
+            // Actualizar tabla
+            mostrarTabla(document.getElementById('searchInput').value);
+
+            // Scroll to top del formulario
+            document.querySelector('.left-panel').scrollTop = 0;
+        }
+
+        /**
+         * Limpiar formulario
+         */
+        function limpiarFormulario() {
+            document.getElementById('comicForm').reset();
+            document.getElementById('portada').value = '';
+            document.getElementById('portadaPreview').innerHTML = '<span id="portadaText">PORTADA<br>IRREGULAR COMICS</span>';
+            document.getElementById('sidebarTitle').textContent = 'Selecciona un cómic';
+            document.getElementById('sidebarNumber').textContent = '';
+            comicSeleccionado = null;
+            document.getElementById('btnDelete').style.display = 'none';
+            document.getElementById('btnGuardar').textContent = 'Agregar';
+            mostrarTabla(document.getElementById('searchInput').value);
+        }
+
+        /**
+         * Buscar en tiempo real
+         */
+        function buscar() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            campoOrdenado = null;
+            mostrarTabla(searchTerm);
+        }
+
+        /**
+         * Actualizar total de cómics
+         */
+        function actualizarTotal() {
+            document.getElementById('totalCount').textContent = `(${comics.length})`;
+        }
+
+        /**
+         * Exportar a CSV
+         */
+        function exportarCSV() {
+            if (comics.length === 0) {
+                mostrarEstado('No hay cómics para exportar', 'error');
+                return;
+            }
+
+            const headers = ['Título', 'Nota', 'Número', 'Año', 'Estado', 'Edición', 'Mín (USD)', 'Máx (USD)', 'Valor Final (USD)', 'URL de portada'];
+            let csv = headers.map(h => `"${h}"`).join(',') + '\n';
+
+            comics.forEach(c => {
+                const row = [
+                    c.titulo,
+                    c.nota,
+                    c.numero,
+                    c.año || '',
+                    c.estado,
+                    c.edicion,
+                    c.minUSD,
+                    c.maxUSD,
+                    c.valorTienda || '',
+                    c.portada
+                ];
+                csv += row.map(v => `"${v}"`).join(',') + '\n';
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            
+            // Generar fecha y hora en formato AA-MM-DD_HH-MM
+            const hoy = new Date();
+            const año = hoy.getFullYear().toString().slice(-2);
+            const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+            const dia = String(hoy.getDate()).padStart(2, '0');
+            const hora = String(hoy.getHours()).padStart(2, '0');
+            const minuto = String(hoy.getMinutes()).padStart(2, '0');
+            const fechaHoraFormato = `${año}-${mes}-${dia}_${hora}-${minuto}`;
+            
+            link.setAttribute('href', url);
+            link.setAttribute('download', `irreg.comics_${fechaHoraFormato}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            mostrarEstado('✓ CSV exportado correctamente', 'success');
+        }
+
+        /**
+         * Importar CSV - REEMPLAZA todos los datos anteriores
+         */
+        function importarCSV(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                try {
+                    const lines = event.target.result.split('\n');
+                    let headerRow = -1;
+
+                    // Buscar la fila de encabezados
+                    for (let i = 0; i < Math.min(10, lines.length); i++) {
+                        if (lines[i].toLowerCase().includes('título') || lines[i].includes('Título')) {
+                            headerRow = i;
+                            break;
+                        }
+                    }
+
+                    if (headerRow === -1) {
+                        mostrarEstado('No se encontró encabezado en el CSV', 'error');
+                        return;
+                    }
+
+                    let comicsCargados = 0;
+                    let comicsNuevos = []; // Array temporal para los nuevos cómics
+
+                    // Procesar cada línea
+                    for (let i = headerRow + 1; i < lines.length; i++) {
+                        const line = lines[i].trim();
+                        if (!line) continue;
+
+                        const values = parseCSVLine(line);
+
+                        if (values.length >= 7) {
+                            const titulo = values[0]?.trim() || '';
+                            const nota = values[1]?.trim() || '';
+                            const numero = values[2]?.trim() || '';
+                            const año = values[3]?.trim() || '';
+                            const estado = values[4]?.trim() || '';
+                            const edicion = values[5]?.trim() || '';
+                            const minUSD = parseFloat(values[6]) || 0;
+                            const maxUSD = parseFloat(values[7]) || 0;
+                            const valorTienda = values[8] ? parseFloat(values[8]) : '';
+                            const portada = values[9]?.trim() || '';
+
+                            if (titulo && numero && estado && minUSD > 0 && maxUSD > 0) {
+                                const nuevoComic = {
+                                    id: Date.now() + Math.random(),
+                                    titulo,
+                                    nota,
+                                    numero,
+                                    año: año ? parseInt(año) : '',
+                                    estado,
+                                    edicion,
+                                    minUSD,
+                                    maxUSD,
+                                    valorTienda,
+                                    portada
+                                };
+                                comicsNuevos.push(nuevoComic);
+                                comicsCargados++;
+                            }
+                        }
+                    }
+
+                    if (comicsCargados > 0) {
+                        // Reemplazar todos los datos con los del nuevo CSV
+                        comics = comicsNuevos;
+                        localStorage.setItem('comics', JSON.stringify(comics));
+                        comicSeleccionado = null;
+                        campoOrdenado = null;
+                        mostrarTabla();
+                        actualizarTotal();
+                        limpiarFormulario();
+                        mostrarEstado(`✓ ${comicsCargados} cómics importados correctamente (datos anteriores reemplazados)`, 'success');
+                    } else {
+                        mostrarEstado('No se encontraron cómics válidos en el CSV', 'error');
+                    }
+                } catch (error) {
+                    mostrarEstado('Error al importar CSV: ' + error.message, 'error');
+                }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        }
+
+        /**
+         * Parsear línea de CSV correctamente (respeta comillas)
+         */
+        function parseCSVLine(line) {
+            const values = [];
+            let current = '';
+            let inQuotes = false;
+
+            for (let j = 0; j < line.length; j++) {
+                const char = line[j];
+                
+                if (char === '"') {
+                    inQuotes = !inQuotes;
+                } else if (char === ',' && !inQuotes) {
+                    values.push(current.trim());
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+            values.push(current.trim());
+            
+            return values;
+        }
+
+        /**
+         * Escapar caracteres HTML para seguridad
+         */
+        function escaparHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
